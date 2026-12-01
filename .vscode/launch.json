@@ -1,0 +1,182 @@
+{
+  // =================================================================
+  //  launch.json - every way this tutorial starts a debug session.
+  //
+  //  Pick one from the dropdown at the top of the Run & Debug panel
+  //  (Ctrl+Shift+D), then press F5.
+  //
+  //  The key fields, in plain words:
+  //    program          which binary to run
+  //    args             command line arguments for it
+  //    cwd              working directory it starts in
+  //    stopAtEntry      pause on the first line of main()
+  //    preLaunchTask    build step to run first (see tasks.json)
+  //    MIMode / miDebuggerPath   which real debugger drives this (gdb)
+  //    setupCommands    raw gdb commands sent before your program starts
+  // =================================================================
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // --- THE ONE YOU WILL USE 90% OF THE TIME -------------------
+      // Open any examples/NN_*/main.cpp, press F5.
+      "name": "C++: Debug current example",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/bin/${fileDirnameBasename}",
+      "args": [],
+      "stopAtEntry": false,
+      "cwd": "${fileDirname}",
+      "environment": [],
+      "externalConsole": false,
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "preLaunchTask": "build current example",
+      "setupCommands": [
+        {
+          // Turns raw memory dumps of std::vector/std::string/std::map
+          // into readable values. Without this you see internal pointers.
+          "description": "Enable pretty-printing for gdb",
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
+        },
+        {
+          // Shows 'Foo::bar(int)' instead of '_ZN3Foo3barEi'.
+          "description": "Demangle C++ symbol names",
+          "text": "set print asm-demangle on",
+          "ignoreFailures": true
+        },
+        {
+          // Prints objects with one field per line - far easier to read.
+          "description": "Pretty struct printing",
+          "text": "set print pretty on",
+          "ignoreFailures": true
+        }
+      ]
+    },
+    {
+      // --- Same example, built with a sanitizer --------------------
+      // Use when the normal build crashes somewhere that makes no sense,
+      // or does not crash at all but produces wrong answers.
+      "name": "C++: Debug current example (sanitized build)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/bin/${fileDirnameBasename}_san",
+      "args": [],
+      "stopAtEntry": false,
+      "cwd": "${fileDirname}",
+      "environment": [
+        // halt_on_error / abort_on_error make the sanitizer stop the
+        // process at the first error so the debugger catches it live,
+        // with the full stack still intact.
+        { "name": "ASAN_OPTIONS", "value": "abort_on_error=1:detect_stack_use_after_return=1:detect_leaks=1:strict_string_checks=1" },
+        { "name": "UBSAN_OPTIONS", "value": "print_stacktrace=1:halt_on_error=1" },
+        { "name": "TSAN_OPTIONS", "value": "halt_on_error=1:second_deadlock_stack=1" }
+      ],
+      "externalConsole": false,
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "preLaunchTask": "build current example (sanitized)",
+      "setupCommands": [
+        { "text": "-enable-pretty-printing", "ignoreFailures": true },
+        { "text": "set print pretty on", "ignoreFailures": true }
+      ]
+    },
+    {
+      // --- Example 29: arguments, environment, stdin ---------------
+      // "console": "integratedTerminal" gives the program a real TTY so
+      // you can type into std::cin while debugging.
+      "name": "C++: Debug with args + stdin (example 29)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/bin/29_args_env_stdin_io",
+      "args": ["--mode", "sum", "7", "11", "oops", "13"],
+      "stopAtEntry": true,
+      "cwd": "${workspaceFolder}/examples/29_args_env_stdin_io",
+      "environment": [
+        { "name": "TUTORIAL_LOG_LEVEL", "value": "debug" },
+        { "name": "TUTORIAL_USER", "value": "student" }
+      ],
+      "console": "integratedTerminal",
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "preLaunchTask": "cmake: build all",
+      "setupCommands": [
+        { "text": "-enable-pretty-printing", "ignoreFailures": true }
+      ]
+    },
+    {
+      // --- Example 28: what debugging -O2 feels like ---------------
+      "name": "C++: Debug OPTIMIZED build (example 28)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/bin/28_optimized_build_opt",
+      "args": [],
+      "stopAtEntry": false,
+      "cwd": "${workspaceFolder}/examples/28_optimized_build",
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "preLaunchTask": "build optimized (example 28)",
+      "setupCommands": [
+        { "text": "-enable-pretty-printing", "ignoreFailures": true }
+      ]
+    },
+    {
+      // --- Example 26: attach to an already-running process --------
+      // Start build/bin/26_attach_to_process in a terminal first, then
+      // launch this and pick it from the process list.
+      "name": "C++: Attach to a running process",
+      "type": "cppdbg",
+      "request": "attach",
+      "program": "${workspaceFolder}/build/bin/26_attach_to_process",
+      "processId": "${command:pickProcess}",
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "setupCommands": [
+        { "text": "-enable-pretty-printing", "ignoreFailures": true }
+      ]
+    },
+    {
+      // --- Example 27: post-mortem debugging of a core dump --------
+      // The process is already dead. gdb reconstructs its final moment
+      // from the core file: stack, locals, heap, thread states.
+      "name": "C++: Post-mortem (open core dump)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/bin/27_core_dump_postmortem",
+      "coreDumpPath": "${workspaceFolder}/examples/27_core_dump_postmortem/core",
+      "cwd": "${workspaceFolder}/examples/27_core_dump_postmortem",
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "setupCommands": [
+        { "text": "-enable-pretty-printing", "ignoreFailures": true },
+        { "text": "set print pretty on", "ignoreFailures": true }
+      ]
+    },
+    {
+      // --- Escape hatch -------------------------------------------
+      // If ${fileDirnameBasename} ever misbehaves in your VS Code
+      // version, use this and type the example folder name by hand.
+      "name": "C++: Debug example by name (prompt)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/bin/${input:exampleName}",
+      "args": [],
+      "stopAtEntry": false,
+      "cwd": "${workspaceFolder}",
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "preLaunchTask": "cmake: build all",
+      "setupCommands": [
+        { "text": "-enable-pretty-printing", "ignoreFailures": true }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "id": "exampleName",
+      "type": "promptString",
+      "description": "Example/target name, e.g. 05_off_by_one_loop",
+      "default": "01_breakpoints_basics"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+first line of the sample input
+second line
+42
+17
+-5

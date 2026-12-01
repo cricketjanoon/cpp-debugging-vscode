@@ -1,0 +1,23 @@
+{
+  // Point IntelliSense at the compile_commands.json CMake generates.
+  // This is how the extension learns your include paths and -std level.
+  "C_Cpp.default.compileCommands": "${workspaceFolder}/build/compile_commands.json",
+  "C_Cpp.default.cppStandard": "c++17",
+
+  // Show the hex/decimal toggle and memory icons in the VARIABLES view.
+  "debug.showVariableTypes": true,
+  "debug.inlineValues": "on",
+
+  // Keep the debug toolbar docked so it never covers your code.
+  "debug.toolBarLocation": "docked",
+
+  // Open the Debug Console automatically when a session starts - that is
+  // where gdb output and your -exec commands live.
+  "debug.internalConsoleOptions": "openOnSessionStart",
+
+  // CMake Tools: use the build/ directory this tutorial assumes.
+  "cmake.buildDirectory": "${workspaceFolder}/build",
+  "cmake.configureOnOpen": false,
+
+  "files.associations": { "*.md": "markdown" }
+}

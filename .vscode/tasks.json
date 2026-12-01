@@ -1,0 +1,96 @@
+{
+  // =================================================================
+  //  tasks.json - how VS Code builds things before it debugs them.
+  //
+  //  A "task" is just a command line with a name. The debugger runs
+  //  one via "preLaunchTask" in launch.json so you never debug a
+  //  stale binary - the single most common beginner trap.
+  // =================================================================
+  "version": "2.0.0",
+  "options": {
+    "cwd": "${workspaceFolder}"
+  },
+  "tasks": [
+    {
+      "label": "cmake: configure",
+      "type": "shell",
+      "command": "cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug",
+      "problemMatcher": [],
+      "detail": "Run once, or after you add a new example to CMakeLists.txt."
+    },
+    {
+      "label": "cmake: build all",
+      "type": "shell",
+      "command": "cmake --build build -j",
+      "dependsOn": "cmake: configure",
+      "group": { "kind": "build", "isDefault": true },
+      // $gcc parses compiler output so errors show up in the PROBLEMS panel
+      // and you can click straight to the offending line.
+      "problemMatcher": "$gcc",
+      "detail": "Build every example."
+    },
+    {
+      "label": "build current example",
+      "type": "shell",
+      // ${fileDirnameBasename} = the folder name of the file you have open,
+      // which is exactly the CMake target name for that example.
+      "command": "cmake --build build --target ${fileDirnameBasename} -j",
+      "dependsOn": "cmake: configure",
+      "problemMatcher": "$gcc",
+      "detail": "Builds only the example whose file is open in the editor."
+    },
+    {
+      "label": "build current example (sanitized)",
+      "type": "shell",
+      "command": "cmake --build build --target ${fileDirnameBasename}_san -j",
+      "dependsOn": "cmake: configure",
+      "problemMatcher": "$gcc",
+      "detail": "Builds the AddressSanitizer/UBSan/TSan copy, if this example has one."
+    },
+    {
+      "label": "build checked-STL (example 17)",
+      "type": "shell",
+      "command": "cmake --build build --target 17_iterator_invalidation_dbg -j",
+      "dependsOn": "cmake: configure",
+      "problemMatcher": "$gcc",
+      "detail": "Builds example 17 with -D_GLIBCXX_DEBUG (checked iterators)."
+    },
+    {
+      "label": "build optimized (example 28)",
+      "type": "shell",
+      "command": "cmake --build build --target 28_optimized_build_opt -j",
+      "dependsOn": "cmake: configure",
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "valgrind: memcheck current example",
+      "type": "shell",
+      "command": "valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes --num-callers=30 ./build/bin/${fileDirnameBasename}",
+      "dependsOn": "build current example",
+      "problemMatcher": [],
+      "detail": "Finds leaks, invalid reads/writes and uninitialised values. No special build flags needed."
+    },
+    {
+      "label": "valgrind: helgrind current example",
+      "type": "shell",
+      "command": "valgrind --tool=helgrind ./build/bin/${fileDirnameBasename}",
+      "dependsOn": "build current example",
+      "problemMatcher": [],
+      "detail": "Thread error detector: data races and lock-order violations."
+    },
+    {
+      "label": "run current example (no debugger)",
+      "type": "shell",
+      "command": "./build/bin/${fileDirnameBasename}",
+      "dependsOn": "build current example",
+      "problemMatcher": [],
+      "detail": "Useful to see the bug's *symptom* before you attach a debugger to find its *cause*."
+    },
+    {
+      "label": "clean",
+      "type": "shell",
+      "command": "rm -rf build",
+      "problemMatcher": []
+    }
+  ]
+}
